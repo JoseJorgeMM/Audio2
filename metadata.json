@@ -1,0 +1,7 @@
+{
+  "name": "Asesora de IA Paisa",
+  "description": "Un agente de llamadas virtual con acento paisa que asesora a empresas sobre cómo integrar la inteligencia artificial generativa en sus operaciones.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

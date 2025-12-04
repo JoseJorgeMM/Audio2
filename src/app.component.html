@@ -1,0 +1,101 @@
+
+<main class="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 to-blue-900/50 p-4 font-sans text-white">
+  <div class="w-full max-w-2xl bg-gray-800/50 backdrop-blur-sm rounded-3xl shadow-2xl shadow-blue-500/10 overflow-hidden border border-gray-700">
+    
+    <header class="p-6 border-b border-gray-700 text-center">
+      <h1 class="text-3xl font-bold text-blue-300">Asesora de IA Paisa</h1>
+      <p class="text-gray-400 mt-1">Tu experta personal en integración de IA Generativa</p>
+    </header>
+
+    <div class="p-6">
+      @switch (status()) {
+        @case ('idle') {
+          <div class="flex flex-col items-center justify-center h-96">
+            <p class="text-lg text-gray-300 mb-8">Presiona el botón para iniciar la asesoría</p>
+            <button (click)="startCall()" class="group relative w-32 h-32 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-all duration-300 shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/50 focus:outline-none focus:ring-4 focus:ring-blue-400 focus:ring-opacity-50">
+              <span class="absolute inset-0 rounded-full bg-blue-500 opacity-50 animate-ping group-hover:opacity-75"></span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24c1.12.37 2.33.57 3.57.57c.55 0 1 .45 1 1V20c0 .55-.45 1-1 1c-9.39 0-17-7.61-17-17c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1c0 1.25.2 2.45.57 3.57c.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+              </svg>
+            </button>
+          </div>
+        }
+        @case ('error') {
+          <div class="flex flex-col items-center justify-center h-96 text-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-red-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-lg text-red-300 mb-2">Ocurrió un error</p>
+            <p class="text-gray-400 mb-6">{{ errorMessage() }}</p>
+            <button (click)="resetCall()" class="px-6 py-2 bg-blue-600 rounded-full hover:bg-blue-700 transition-colors">Intentar de nuevo</button>
+          </div>
+        }
+        @default {
+          <div class="flex flex-col h-[30rem]">
+            <!-- Transcript -->
+            <div #transcriptContainer class="flex-grow overflow-y-auto pr-2 space-y-4 mb-4 custom-scrollbar">
+              @for (message of transcript(); track message) {
+                <div class="flex" [class.justify-end]="message.author === 'user'" [class.justify-start]="message.author === 'agent'">
+                  <div class="max-w-md px-4 py-3 rounded-2xl" [class.bg-blue-600]="message.author === 'user'" [class.text-right]="message.author === 'user'" [class.bg-gray-700]="message.author === 'agent'">
+                    <p class="text-sm">{{ message.text }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+            
+            <!-- Status Indicator and Controls -->
+            <div class="flex-shrink-0 flex flex-col items-center">
+              <div class="relative w-24 h-24 flex items-center justify-center mb-4">
+                @if (status() === 'listening') {
+                  <div class="absolute w-full h-full bg-blue-500 rounded-full animate-ping opacity-75"></div>
+                  <div class="w-20 h-20 bg-blue-500 rounded-full flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                  </div>
+                }
+                @if (status() === 'thinking') {
+                   <div class="w-20 h-20 rounded-full border-4 border-dashed border-purple-400 animate-spin"></div>
+                   <p class="absolute text-xs text-purple-300">Pensando...</p>
+                }
+                @if (status() === 'speaking') {
+                  <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.636 8.464a5 5 0 000 7.072m2.828-9.9a9 9 0 000 12.728" />
+                     </svg>
+                  </div>
+                }
+                 @if (status() === 'connecting') {
+                   <div class="w-20 h-20 rounded-full border-4 border-dashed border-gray-400 animate-spin"></div>
+                   <p class="absolute text-xs text-gray-300">Conectando...</p>
+                }
+              </div>
+
+              <div class="text-gray-400 mb-4 capitalize h-6">{{ status() }}...</div>
+
+              <button (click)="hangUp()" class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-all duration-300 shadow-lg shadow-red-500/30 hover:shadow-xl hover:shadow-red-500/50 focus:outline-none focus:ring-4 focus:ring-red-400 focus:ring-opacity-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 9c-1.6 0-3.15.25-4.62.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.1-2.66 1.82-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.73 7.46 7 12 7s8.66 1.73 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.42 2.42c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.8-.72-1.69-1.33-2.67-1.82-.33-.16-.56-.51-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</main>
+
+<style>
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(107, 114, 128, 0.5);
+  border-radius: 20px;
+  border: transparent;
+}
+</style>
